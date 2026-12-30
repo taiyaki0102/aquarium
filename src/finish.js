@@ -160,20 +160,9 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-// とても遅いスマホでは、描く細かさを少しずつ下げる
-let time = -3; // 始まってすぐは重いので、3秒待ってから測る
-let frames = 0;
-export function watchSpeed(dt) {
-  const ratio = renderer.getPixelRatio();
-  if (ratio <= 1.5) return;
-  time += dt;
-  if (time > 0) frames++;
-  if (time < 3) return;
-  if (frames / time < 26) { // 省電力モードの30fpsでは下げない
-    renderer.setPixelRatio(Math.max(ratio - 0.5, 1.5));
-    composer.setPixelRatio(renderer.getPixelRatio());
-    resize();
-  }
-  time = 0;
-  frames = 0;
+// 描く細かさを変える（quality.jsから使う）
+export function setDetail(ratio) {
+  renderer.setPixelRatio(ratio);
+  composer.setPixelRatio(ratio);
+  resize();
 }

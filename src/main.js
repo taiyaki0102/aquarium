@@ -14,9 +14,10 @@ import { updateDust } from './dust.js';
 import { updatePlankton } from './plankton.js';
 import './credits.js';
 import './hint.js';
+import { watchSpeed } from './quality.js';
 import { updateDial } from './dial.js';
 import { updateSound } from './sound.js';
-import { composer, watchSpeed } from './finish.js';
+import { composer } from './finish.js';
 
 document.getElementById('message').remove(); // 準備ができたので案内を消す
 

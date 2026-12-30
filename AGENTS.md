@@ -1,0 +1,78 @@
+# aquarium 開発ルール
+
+ClaudeとCodexが共通で読む説明書です。ルールを変えるときは、このファイルだけを直します（`CLAUDE.md`はここを読み込むだけです）。
+
+## 作品の目標
+
+three.jsで作る、写真のようにリアルで神秘的な海の中。主役はイワシの大群です。
+
+- 目標は水族館の大水槽の写真。青緑の光、大きくうねる群れ、岩と砂にゆらめく光。
+- 動画のくり返しに見せない。位置・高さ・待ち時間はランダムにする。
+- CGっぽく見える物は入れない。迷ったら、見た目の自然さを優先する。
+
+## 相手について
+
+持ち主はJavaScriptの基礎を学んだプログラミング学生です。
+
+- 返事とコードのコメントは日本語で、短くやさしく書く。
+- 変更したら「何を、なぜ変えたか」を説明する。穴あきクイズは出さない。
+
+## 動かし方
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm run build   # 公開用に書き出せるかの確認
+```
+
+自動テストはありません。変更後は必ずビルドし、ブラウザで画面とConsoleのエラーを確認します。
+
+## ファイルの役割
+
+| ファイル | 役割 |
+|---|---|
+| `src/main.js` | 全体をまとめて毎フレーム動かす。ここに作り込みを書かない |
+| `src/shared.js` | 時間 `clock` と乱数 |
+| `src/stage.js` | 水の色とかすみ、カメラ、レンダラー、光 |
+| `src/sardines.js` | イワシの群れ |
+| `src/manta.js` | マンタと、よける計算 `avoid` |
+| `src/seabed.js` | 岩と砂 |
+| `src/caustics.js` | 岩と砂にゆらめく光の模様 |
+| `src/rays.js` | 水面から差す光の筋 |
+| `src/surface.js` | 頭の上にゆらめく水面 |
+| `src/dust.js` | 水中のちり |
+| `src/finish.js` | にじみ、差し込む光、明暗、フィルムの粒などの仕上げ |
+| `src/fish-kit.js` | 配布された魚キット。今は未使用。書き換えない |
+
+新しい生き物は1種類1ファイルで作り、`main.js`から`update(dt)`を呼びます。
+
+## 気をつけること
+
+- 背景の色は`stage.js`に2か所あります（背景の絵と、かすみのシェーダー）。必ず両方を同じ色に直す。
+- かすみの色は`finish.js`の仕上げを通る前提で計算している。`renderer.render`で直接描くと色が変わる。
+- `manta.update`は`updateCrowd`より先に呼ぶ。
+- three.jsは0.187系のまま使う。`onBeforeCompile`で中のシェーダーを書き換えているため、更新すると壊れることがある。
+- 動きは必ず`dt`か`clock.value`で計算する。
+- 重さに注意する。目安はMacBook Air M4で45fps以上。重い処理を足したら前後のfpsを測る。
+
+## 素材のライセンス
+
+| 素材 | 条件 |
+|---|---|
+| `public/fish/`、`src/fish-kit.js` | CC0 |
+| `public/rock/`（Poly Haven「Rock Face 01」） | CC0 |
+| `public/manta/`（DigitalLife3D「Model 84B - Manta Ray Swimming」） | CC BY-NC 4.0。作者名の表示が必要、営利目的は不可 |
+
+- 公開する前に、画面かREADMEにマンタの作者名、[元のページ](https://sketchfab.com/3d-models/model-84b-manta-ray-swimming-73e539c7ac5940e5aad4c58257df9725)、[ライセンス](https://creativecommons.org/licenses/by-nc/4.0/)を表示する。
+- 新しい素材は、入れる前にライセンスを確認してこの表に足す。
+- Fab / Megascansのファイルは、公開するリポジトリに入れない。
+
+## 共同開発のしかた
+
+1. 作業の前に`git status`を見る。自分の物でない変更があれば、触らずに持ち主へ確認する。
+2. 1つの作業につき1つのブランチ。名前は`claude/内容`か`codex/内容`（例：`codex/turtle`）。
+3. 同じファイルを2人で同時に直さない。特に`main.js`と`stage.js`。
+4. 同時に進めるときは、`git worktree`でフォルダを分ける。
+5. 作った側と別のAIが差分をレビューしてから、`main`に合わせる。
+6. コミット、プッシュ、`main`への合流は、持ち主に頼まれたときだけ行う。
+7. 相手の変更を消したり、履歴を書き換えたりしない。

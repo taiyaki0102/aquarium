@@ -1,13 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>aquarium</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #052a74;
+      }
+      #message {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        color: #c4f8ff;
+        font-family: sans-serif;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <p id="message" role="status">海を準備しています…</p>
+    <script>
+      // モデルの読み込みなどに失敗したら、真っ暗なままにせず知らせる
+      addEventListener('error', () => {
+        const message = document.getElementById('message');
+        if (message) message.textContent = '読み込めませんでした。ページを読み込み直してください。';
+      });
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

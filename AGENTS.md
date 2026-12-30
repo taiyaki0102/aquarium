@@ -32,6 +32,7 @@ npm run build   # 公開用に書き出せるかの確認
 | ファイル | 役割 |
 |---|---|
 | `src/main.js` | 全体をまとめて毎フレーム動かす。ここに作り込みを書かない |
+| `src/camera.js` | カメラの画角と、ゆっくり漂う動き |
 | `src/shared.js` | 時間 `clock` と乱数 |
 | `src/stage.js` | 水の色とかすみ、カメラ、レンダラー、光 |
 | `src/sardines.js` | イワシの群れ |

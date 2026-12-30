@@ -1,6 +1,7 @@
 // 全体をまとめて、毎フレーム動かす
 import { clock } from './shared.js';
-import { camera, renderer } from './stage.js';
+import { renderer } from './stage.js';
+import { updateCamera } from './camera.js';
 import './seabed.js';
 import './coral.js';
 import './surface.js';
@@ -23,9 +24,6 @@ renderer.setAnimationLoop((now) => {
   updateRays();
   updateDust();
 
-  // 水中で撮っているように、カメラをゆっくり揺らす
-  camera.position.x = Math.sin(clock.value * 0.17) * 0.08;
-  camera.position.y = Math.sin(clock.value * 0.23) * 0.05;
-  camera.rotation.z = Math.sin(clock.value * 0.13) * 0.008;
+  updateCamera(dt);
   composer.render();
 });

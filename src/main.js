@@ -13,6 +13,7 @@ import { updateRays } from './rays.js';
 import { updateDust } from './dust.js';
 import { updatePlankton } from './plankton.js';
 import './credits.js';
+import './hint.js';
 import { updateDial } from './dial.js';
 import { updateSound } from './sound.js';
 import { composer } from './finish.js';

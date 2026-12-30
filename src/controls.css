@@ -64,6 +64,9 @@
 #credits {
   box-sizing: border-box;
   width: 280px;
+  max-height: calc(100dvh - 98px); /* 横向きのスマホでは、中を上下に動かして読む */
+  overflow-y: auto;
+  touch-action: pan-y;
   padding: 16px 18px;
   border-radius: 14px;
   background: rgb(2 14 46 / 78%);

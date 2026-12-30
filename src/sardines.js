@@ -1,7 +1,9 @@
 // イワシの群れ
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { avoid } from './manta.js';
+import { avoid } from './avoid.js';
+import { manta } from './manta.js';
+import { pointAt, pointer } from './pointer.js';
 import { clock, random, randomCenter } from './shared.js';
 import { camera, scene } from './stage.js';
 
@@ -80,6 +82,7 @@ const dummy = new THREE.Object3D(); // 位置と向きの計算用
 dummy.scale.setScalar(0.55);
 const ahead = new THREE.Vector3(); // 進む向き
 const escape = new THREE.Vector3(); // よけたい方向と距離
+const finger = new THREE.Vector3(); // 指している所
 
 export function updateCrowd(dt) {
   // カメラに映る範囲（1離れた所での、横と縦の半分の長さ）
@@ -108,7 +111,12 @@ export function updateCrowd(dt) {
     ahead.set(nx, wave(nx) + f.y * thickness(nx), depth(nx) + f.z).sub(dummy.position);
 
     // ばねのように動かす。怖いと素早く逃げ、落ち着くとゆっくり戻る
-    const fear = avoid(dummy.position, escape);
+    escape.set(0, 0, 0);
+    let fear = avoid(dummy.position, manta.object.position, 1.2, 1, escape); // 1.2より近いと逃げる
+    if (pointer.power > 0.01) {
+      pointAt(dummy.position.z, finger); // 魚と同じ奥行きで比べる
+      fear = Math.max(fear, avoid(dummy.position, finger, 0.75, pointer.power, escape));
+    }
     const pull = f.calm + fear * 10;
     const brake = 2 * Math.sqrt(pull); // 行きすぎて揺れない強さ
     f.drift.addScaledVector(escape.sub(f.offset), pull * dt);

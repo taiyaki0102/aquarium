@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { CopyShader } from 'three/addons/shaders/CopyShader.js';
 import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { daytime } from './daytime.js';
 import { clock } from './shared.js';
 import { camera, renderer, scene } from './stage.js';
 
@@ -96,7 +97,7 @@ composer.addPass(new ShaftPass());
 
 // 映画のような仕上げ：差し込む光を足し、明暗とフィルムの粒を付ける
 const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, tShaft: { value: null }, time: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, tShaft: { value: null }, time: { value: 0 }, deep: { value: null }, sun: { value: null }, shaftPower: { value: 0 }, warm: { value: 0 } },
   vertexShader: `
     varying vec2 vUv;
     void main() {
@@ -108,15 +109,23 @@ const grade = new ShaderPass({
     varying vec2 vUv;
     uniform sampler2D tDiffuse;
     uniform sampler2D tShaft;
+    uniform vec3 deep, sun;
+    uniform float shaftPower, warm;
     uniform float time;
     float grain(vec2 p) {
       return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
     }
     void main() {
-      vec3 color = sRGBTransferOETF(texture2D(tDiffuse, vUv)).rgb; // 画面用の色に直す
+      // 時刻に合わせて色を変える。太陽の近くと深い所で、違う色にする
+      float depth = smoothstep(0.05, 0.75, distance(vUv, vec2(0.645, 1.0)));
+      vec3 tint = mix(sun, deep, depth);
+      vec4 sea = texture2D(tDiffuse, vUv);
+      vec3 sunset = vec3(1.0, 0.24, 0.07) * min(sea.g, 1.5) * warm * (1.0 - depth * 0.75);
+      sea.rgb = sea.rgb * tint + sunset;
+      vec3 color = sRGBTransferOETF(sea).rgb; // 画面用の色に直す
       float noise = grain(gl_FragCoord.xy + fract(time) * 100.0);
 
-      color += vec3(0.2, 0.75, 0.9) * texture2D(tShaft, vUv).r * 0.42;
+      color += vec3(0.2, 0.75, 0.9) * sqrt(sun) * texture2D(tShaft, vUv).r * 0.42 * shaftPower;
 
       // 明るい所はより明るく、暗い所はより暗く
       color = clamp(color, 0.0, 1.0);
@@ -132,6 +141,10 @@ const grade = new ShaderPass({
   `,
 });
 grade.uniforms.time = clock;
+grade.uniforms.deep = daytime.deep;
+grade.uniforms.sun = daytime.sun;
+grade.uniforms.shaftPower = daytime.shaft;
+grade.uniforms.warm = daytime.warm;
 grade.uniforms.tShaft.value = shaftTarget.texture;
 composer.addPass(grade);
 

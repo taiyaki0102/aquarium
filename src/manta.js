@@ -1,4 +1,4 @@
-// マンタと、マンタをよける計算
+// マンタ
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clock, random } from './shared.js';
@@ -58,22 +58,3 @@ class Manta {
 }
 
 export const manta = new Manta();
-const SCARE = 1.2; // この距離より近いと逃げる
-
-// 泳ぐ場所pから見て、マンタをよけるために「どちらへ、どれだけ」ずれたいかをoutに入れる
-// 戻り値は怖さ（0：平気 〜 1：すぐ近く）
-export function avoid(p, out) {
-  const dx = p.x - manta.object.position.x;
-  const dy = p.y - manta.object.position.y;
-  const dz = (p.z - manta.object.position.z) * 0.5;
-  const d = Math.hypot(dx, dy, dz);
-  if (d > SCARE || d === 0) {
-    out.set(0, 0, 0);
-    return 0;
-  }
-  const near = 1 - d / SCARE;
-  const fear = near * near * (3 - 2 * near); // 境目で急に変わらないよう、なめらかにする
-  const push = (fear * 0.85) / d;
-  out.set(dx * push * 0.4, dy * push, dz * push * 0.4); // おもに上下へよける
-  return fear;
-}

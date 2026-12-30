@@ -1,7 +1,7 @@
 // 海の音。水中の録音が主役で、波とポコポコという泡をその場で作って重ねる
 import { controls } from './controls.js';
 import { daytime } from './daytime.js';
-import { random } from './shared.js';
+import { asset, random } from './shared.js';
 
 // 音量。大きすぎたら、数字を小さくする（0にすると消える）
 const VOLUME = 0.3; // 全体
@@ -87,7 +87,7 @@ function start() {
   record.gain.value = RECORD;
   cut.connect(cutAgain).connect(record).connect(master);
   for (let i = 0; i < 2; i++) {
-    const player = new Audio('/sound/underwater.m4a');
+    const player = new Audio(asset('sound/underwater.m4a'));
     player.loop = true;
     const gain = audio.createGain();
     gain.gain.value = 0;

@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { avoid } from './avoid.js';
 import { manta } from './manta.js';
 import { pointAt, pointer } from './pointer.js';
-import { clock, random, randomCenter } from './shared.js';
+import { asset, clock, random, randomCenter } from './shared.js';
 import { camera, scene } from './stage.js';
 
 const EDGE = 4.7; // 群れの端。横長の画面でも見えない位置にする
@@ -22,7 +22,7 @@ const thickness = (x) => 0.7 + Math.sin(x * 1.1 - clock.value * 0.25) * 0.5;
 
 // 軽いイワシの形を読み込む
 const COUNT = 3500;
-const gltf = await new GLTFLoader().loadAsync('/fish/maiwashi_lo.glb');
+const gltf = await new GLTFLoader().loadAsync(asset('fish/maiwashi_lo.glb'));
 let model;
 gltf.scene.traverse((o) => { if (o.isMesh) model = o;});
 model.geometry.rotateY(-Math.PI / 2); //頭の向きを揃える

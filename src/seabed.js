@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { caustics } from './caustics.js';
-import { random } from './shared.js';
+import { asset, random } from './shared.js';
 import { camera, scene } from './stage.js';
 
 // 岩
-const rockGltf = await new GLTFLoader().loadAsync('/rock/rock_face_01_1k.gltf');
+const rockGltf = await new GLTFLoader().loadAsync(asset('rock/rock_face_01_1k.gltf'));
 rockGltf.scene.children[0].material.onBeforeCompile = (shader) => {
   caustics(shader);
   // 岩の上の面に、藻や石灰藻（ピンク色の藻）をまだらに付ける

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { avoid } from './manta.js';
 import { clock, random, randomCenter } from './shared.js';
-import { scene } from './stage.js';
+import { camera, scene } from './stage.js';
 
 const EDGE = 4.7; // 群れの端。横長の画面でも見えない位置にする
 
@@ -30,12 +30,12 @@ model.material.alphaTest = 0.5; // ひれの透明な部分を描かない
 // 尾を振らせる
 model.material.onBeforeCompile = (shader) => {
   shader.uniforms.swimTime = clock;
-  shader.vertexShader = 'uniform float swimTime;\n' +
+  shader.vertexShader = 'uniform float swimTime;\nattribute float seed;\n' +
   shader.vertexShader.replace(
     '#include <begin_vertex>',
     `#include <begin_vertex>
     float tail = 1.0 - smoothstep(-0.1, 0.05, position.z);
-    float phase = float(gl_InstanceID) * 1.7;
+    float phase = seed * 1.7;
     transformed.x += sin(position.z * 30.0 + swimTime * 15.0 + phase) * 0.02 * tail;
     
     // 群れの中を走る光の波
@@ -56,6 +56,10 @@ model.material.onBeforeCompile = (shader) => {
 // 同じ形をまとめて描く
 const crowd = new THREE.InstancedMesh(model.geometry, model.material, COUNT);
 crowd.frustumCulled = false;
+// 魚ごとの番号。尾の振り方をずらすのに使う
+const seeds = new THREE.InstancedBufferAttribute(new Float32Array(COUNT), 1);
+seeds.setUsage(THREE.DynamicDrawUsage);
+crowd.geometry.setAttribute('seed', seeds);
 scene.add(crowd);
 
 // 1匹ずつのデータ
@@ -78,6 +82,11 @@ const ahead = new THREE.Vector3(); // 進む向き
 const escape = new THREE.Vector3(); // よけたい方向と距離
 
 export function updateCrowd(dt) {
+  // カメラに映る範囲（1離れた所での、横と縦の半分の長さ）
+  const viewY = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const viewX = viewY * camera.aspect;
+  let shown = 0; // 画面に映る魚の数
+
   for (let i = 0; i < COUNT; i++) {
     const f = crowdData[i];
     f.x -= f.speed * dt;
@@ -108,11 +117,20 @@ export function updateCrowd(dt) {
     f.offset.addScaledVector(f.drift, dt);
     dummy.position.add(f.offset);
 
+    // 画面の外の魚は描かない（0.3は、魚の体とカメラのゆれの分の余裕）
+    const far = camera.position.z - dummy.position.z;
+    if (Math.abs(dummy.position.x - camera.position.x) > far * viewX + 0.3) continue;
+    if (Math.abs(dummy.position.y - camera.position.y) > far * viewY + 0.3) continue;
+
     // 実際に進む方向へ頭を向ける
     ahead.multiplyScalar(f.speed / 0.1).add(f.drift).add(dummy.position);
     dummy.lookAt(ahead);
     dummy.updateMatrix();
-    crowd.setMatrixAt(i, dummy.matrix); // i番目の場所を登録
+    crowd.setMatrixAt(shown, dummy.matrix); // 映る魚だけを、前から詰めて登録
+    seeds.setX(shown, i);
+    shown++;
   }
+  crowd.count = shown;
+  seeds.needsUpdate = true;
   crowd.instanceMatrix.needsUpdate = true; // 変更をGPUに伝える
 }

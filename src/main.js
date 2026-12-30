@@ -48,6 +48,11 @@ let time = 0;
 // xの場所での、波の高さを返す
 const wave = (x) => Math.sin(x * 1.5 + time * 0.3) * 0.35;
 
+// 奥行きのうねり
+const depth = (x) => Math.sin(x * 0.9 + time * 0.2) * 0.8;
+// 帯の太さ (0.2~1.2倍)
+const thickness = (x) => 0.7 + Math.sin(x * 1.1 - time * 0.25) * 0.5;
+
 class Sardine {
   // 生まれた時に1回だけ動く
   constructor() {
@@ -120,7 +125,7 @@ for (let i = 0; i < COUNT; i++) {
   crowdData.push({
     x: random(-EDGE, EDGE),
     y: random(-0.35, 0.35), // 波の道からのずれ
-    z: random(-3, -0.5),
+    z: random(-2.5, -1),
     speed: random(0.3, 0.4),
   });
 }
@@ -132,8 +137,13 @@ function updateCrowd(dt) {
     f.x -= f.speed * dt;
     if (f.x <= -EDGE) f.x = EDGE;
 
-    dummy.position.set(f.x, wave(f.x) + f.y, f.z);
-    dummy.lookAt(f.x - 0.1, wave(f.x - 0.1) + f.y, f.z);
+    const nx = f.x - 0.1; // 少し先のx
+    dummy.position.set(
+      f.x,
+      wave(f.x) + f.y * thickness(f.x),
+      depth(f.x) + f.z
+    );
+    dummy.lookAt(nx, wave(nx) + f.y * thickness(nx), depth(nx) + f.z);
     dummy.updateMatrix();
     crowd.setMatrixAt(i, dummy.matrix); // i番目の場所を登録
   }

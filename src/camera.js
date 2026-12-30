@@ -1,9 +1,10 @@
 // 小さく漂う、ゆっくりしたカメラ
 import { clock, random } from './shared.js';
+import { pointer } from './pointer.js';
 import { camera } from './stage.js';
 
 const FISH_FAR = 5.85; // カメラの後退も含めた、奥の魚までの距離
-const VIEW_HALF_WIDTH = 4.48; // 群れの端からカメラの横移動分を引く
+const VIEW_HALF_WIDTH = 4.36; // 群れの端からカメラの横移動分を引く
 const drift = { x: 0, y: 0, roll: 0 };
 const from = { x: 0, y: 0, roll: 0 };
 const to = { x: 0, y: 0, roll: 0 };
@@ -65,10 +66,12 @@ export function updateCamera(dt) {
   const breathe = Math.sin(t * 0.43 + 0.7) * 0.025 + Math.sin(t * 0.19) * 0.012;
   const sway = Math.sin(t * 0.31 + 1.8) * 0.035 + Math.sin(t * 0.13) * 0.018;
   const depth = Math.sin(t * 0.17 + 0.4) * 0.15;
-  camera.position.set(drift.x + sway, drift.y + breathe, 1.9 + depth);
+  // 指している方を、少しだけのぞき込む
+  const { look } = pointer;
+  camera.position.set(drift.x + sway + look.x * 0.12, drift.y + breathe + look.y * 0.06, 1.9 + depth);
   camera.rotation.set(
-    Math.sin(t * 0.27 + 0.3) * 0.006,
-    Math.sin(t * 0.21 + 2.1) * 0.008,
+    Math.sin(t * 0.27 + 0.3) * 0.006 + look.y * 0.006,
+    Math.sin(t * 0.21 + 2.1) * 0.008 - look.x * 0.01,
     drift.roll + Math.sin(t * 0.34 + 0.9) * 0.005,
   );
 }

@@ -1,0 +1,146 @@
+#controls {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+  color: #c4f8ff;
+  font-family: system-ui, sans-serif;
+  transition: opacity 0.8s;
+}
+
+/* しばらく触らないと、ボタンとマウスの矢印が消える（時計を開いている間は残す） */
+.calm:not(:has(#dial.open)) {
+  cursor: none;
+}
+.calm #controls:not(:has(#dial.open, :focus-visible)) {
+  opacity: 0;
+}
+
+#controls > button {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(2 18 58 / 35%);
+  color: inherit;
+  cursor: pointer;
+}
+#controls > button:hover {
+  background: rgb(2 18 58 / 60%);
+}
+#controls svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#controls :focus-visible {
+  outline: 2px solid #c4f8ff;
+  outline-offset: 3px;
+}
+
+/* 時計：上が昼の12時、下が真夜中 */
+#dial {
+  position: absolute;
+  right: 0;
+  bottom: 58px;
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  background: rgb(2 14 46 / 55%);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+}
+#dial.open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+#ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+#ring:active {
+  cursor: grabbing;
+}
+/* 輪の色は、その時刻の海の色 */
+#ring::before {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #7fe4ff 0deg, #7fe4ff 45deg, #ffa064 87deg, #7a4682 108deg, #24407f 135deg,
+    #1b3270 180deg, #24407f 240deg, #f2a893 277deg, #7fe4ff 315deg, #7fe4ff 360deg
+  );
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+/* 太陽（夜は月）。輪の上を動く */
+#knob {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--turn));
+  pointer-events: none;
+}
+#knob::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: #fff6dc;
+  box-shadow: 0 0 14px rgb(255 240 200 / 70%);
+}
+#dial.night #knob::before {
+  background: #cfe0ff;
+  box-shadow: 0 0 12px rgb(160 195 255 / 55%);
+}
+#face {
+  position: absolute;
+  inset: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+#face output {
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+#face button {
+  min-height: 32px;
+  margin-top: 2px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#face button:hover {
+  background: rgb(196 248 255 / 14%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #controls, #dial {
+    transition: none;
+  }
+}

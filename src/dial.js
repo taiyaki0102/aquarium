@@ -23,9 +23,9 @@ const flow = dial.querySelector('#face button');
 time.setAttribute('aria-live', 'off'); // 時刻が進むたびに読み上げない
 addPanel(button, dial);
 
-// 時間を止める・進める
+// 時間帯を固定する・解除する
 function showFlow() {
-  flow.textContent = daytime.flowing ? '時間を止める' : '時間を進める';
+  flow.textContent = daytime.flowing ? '時間帯を固定' : '固定を解除';
 }
 flow.addEventListener('click', () => {
   daytime.flowing = !daytime.flowing;

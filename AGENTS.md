@@ -41,6 +41,7 @@ npm run build   # 公開用に書き出せるかの確認
 | `src/pointer.js` | マウスや指の位置と、魚への影響の強さ |
 | `src/daytime.js` | 時刻と、朝、昼、夕方、夜の色 |
 | `src/controls.js`、`src/controls.css` | 右下の操作ボタンの置き場所と見た目 |
+| `src/credits.js` | 素材の作者名。「i」ボタンで開く |
 | `src/dial.js` | 海の時刻を変える時計 |
 | `src/plankton.js` | 夜に光るプランクトン |
 | `src/sound.js` | 海の音（水中の録音と、その場で作る波と泡）と、音のボタン |
@@ -72,13 +73,13 @@ npm run build   # 公開用に書き出せるかの確認
 
 | 素材 | 条件 |
 |---|---|
-| `public/fish/`、`src/fish-kit.js` | CC0 |
+| `public/fish/`、`src/fish-kit.js`（[なちゃっと水族館](https://cda-social.github.io/aquarium/models-gallery.html)「Fish Kit」） | CC0 |
 | `public/rock/`（Poly Haven「Rock Face 01」） | CC0 |
 | `public/coral/`（スミソニアン博物館の立体スキャン。標本番号：branch=USNM 1171477、brain=USNM 74947、leaf=USNM 93447、bush=USNM 93379） | CC0 |
 | `public/sound/`（Freesound「[Underwater [Loop] AMB](https://freesound.org/people/DCSFX/sounds/366159/)」DCSFX。圧縮して使用） | CC0 |
 | `public/manta/`（DigitalLife3D「Model 84B - Manta Ray Swimming」） | CC BY-NC 4.0。作者名の表示が必要、営利目的は不可 |
 
-- 公開する前に、画面かREADMEにマンタの作者名、[元のページ](https://sketchfab.com/3d-models/model-84b-manta-ray-swimming-73e539c7ac5940e5aad4c58257df9725)、[ライセンス](https://creativecommons.org/licenses/by-nc/4.0/)を表示する。
+- 画面の「i」ボタン（`src/credits.js`）で、マンタの作者名、[元のページ](https://sketchfab.com/3d-models/model-84b-manta-ray-swimming-73e539c7ac5940e5aad4c58257df9725)、[ライセンス](https://creativecommons.org/licenses/by-nc/4.0/)を表示している。消さない。
 - 新しい素材は、入れる前にライセンスを確認してこの表に足す。
 - Fab / Megascansのファイルは、公開するリポジトリに入れない。
 

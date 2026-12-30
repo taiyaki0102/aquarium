@@ -16,7 +16,7 @@ import './credits.js';
 import './hint.js';
 import { updateDial } from './dial.js';
 import { updateSound } from './sound.js';
-import { composer } from './finish.js';
+import { composer, watchSpeed } from './finish.js';
 
 document.getElementById('message').remove(); // 準備ができたので案内を消す
 
@@ -38,4 +38,5 @@ renderer.setAnimationLoop((now) => {
   updateSound();
 
   composer.render();
+  watchSpeed(dt);
 });

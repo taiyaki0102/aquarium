@@ -4,7 +4,8 @@ import { daytime } from './daytime.js';
 import { asset, random } from './shared.js';
 
 // 音量。大きすぎたら、数字を小さくする（0にすると消える）
-const VOLUME = 0.3; // 全体
+const PHONE = matchMedia('(pointer: coarse)').matches; // 指で触る機械は、スピーカーが小さい
+const VOLUME = PHONE ? 1 : 0.45; // 全体
 const RECORD = 0.35; // 水中の録音
 const WAVE = 0.4; // 波
 const BUBBLE = 1; // ポコポコ

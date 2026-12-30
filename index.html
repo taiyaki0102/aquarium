@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>aquarium</title>
     <meta name="description" content="イワシの大群が泳ぐ海の中。触れると群れがよけ、朝から夜へと色が変わります。" />
     <style>
@@ -12,6 +12,13 @@
         overflow: hidden;
         touch-action: none; /* 指を滑らせても、画面を動かさない */
         background: #052a74;
+      }
+      /* 海はいつも画面ぴったり。ページの幅を広げない（スマホで全体が縮むのを防ぐ） */
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
       }
       #message {
         position: fixed;

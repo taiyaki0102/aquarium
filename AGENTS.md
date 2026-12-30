@@ -53,7 +53,6 @@ npm run build   # 公開用に書き出せるかの確認
 | `src/surface.js` | 頭の上にゆらめく水面 |
 | `src/dust.js` | 水中のちり |
 | `src/finish.js` | にじみ、差し込む光、明暗、フィルムの粒などの仕上げ |
-| `src/fish-kit.js` | 配布された魚キット。今は未使用。書き換えない |
 
 新しい生き物は1種類1ファイルで作り、`main.js`から`update(dt)`を呼びます。
 
@@ -69,13 +68,14 @@ npm run build   # 公開用に書き出せるかの確認
 - 輪郭をなめらかにする`samples`は、`finish.js`の`SeaPass`だけで使う。ほかの工程にも付けると、とても重くなる。
 - イワシは画面に映る分だけを詰めて登録するので、シェーダーの`gl_InstanceID`は使わない。魚ごとの番号は`seed`を使う。
 - `public/`の素材は`asset('fish/…')`のように読む。`/fish/…`と直接書くと、公開先で読めない。
+- 描く細かさは`stage.js`で決める（スマホ2.5、PC1.5）。とても遅い時は、`finish.js`の`watchSpeed`が下げる。
 - 重さに注意する。目安はMacBook Air M4で45fps以上。重い処理を足したら前後のfpsを測る。
 
 ## 素材のライセンス
 
 | 素材 | 条件 |
 |---|---|
-| `public/fish/`、`src/fish-kit.js`（[なちゃっと水族館](https://cda-social.github.io/aquarium/models-gallery.html)「Fish Kit」） | CC0 |
+| `public/fish/`（[なちゃっと水族館](https://cda-social.github.io/aquarium/models-gallery.html)「Fish Kit」） | CC0 |
 | `public/rock/`（Poly Haven「Rock Face 01」） | CC0 |
 | `public/coral/`（スミソニアン博物館の立体スキャン。標本番号：branch=USNM 1171477、brain=USNM 74947、leaf=USNM 93447、bush=USNM 93379） | CC0 |
 | `public/sound/`（Freesound「[Underwater [Loop] AMB](https://freesound.org/people/DCSFX/sounds/366159/)」DCSFX。圧縮して使用） | CC0 |

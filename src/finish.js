@@ -9,7 +9,6 @@ import { daytime } from './daytime.js';
 import { clock } from './shared.js';
 import { camera, renderer, scene } from './stage.js';
 
-const ratio = renderer.getPixelRatio();
 export const composer = new EffectComposer(renderer);
 
 // 海を描く。輪郭をなめらかにする処理（samples）は重いので、ここだけで使う
@@ -150,12 +149,31 @@ composer.addPass(grade);
 
 // 画面の大きさに合わせる
 function resize() {
+  const ratio = renderer.getPixelRatio();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight, false); // 見た目の大きさはCSSで決める
   composer.setSize(innerWidth, innerHeight);
   // にじみはぼかすので、半分の細かさで十分（一番重い処理）
   bloom.setSize(innerWidth * ratio * 0.5, innerHeight * ratio * 0.5);
 }
 addEventListener('resize', resize);
 resize();
+
+// とても遅いスマホでは、描く細かさを少しずつ下げる
+let time = -3; // 始まってすぐは重いので、3秒待ってから測る
+let frames = 0;
+export function watchSpeed(dt) {
+  const ratio = renderer.getPixelRatio();
+  if (ratio <= 1.5) return;
+  time += dt;
+  if (time > 0) frames++;
+  if (time < 3) return;
+  if (frames / time < 26) { // 省電力モードの30fpsでは下げない
+    renderer.setPixelRatio(Math.max(ratio - 0.5, 1.5));
+    composer.setPixelRatio(renderer.getPixelRatio());
+    resize();
+  }
+  time = 0;
+  frames = 0;
+}

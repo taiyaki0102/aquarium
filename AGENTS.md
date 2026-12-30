@@ -42,6 +42,7 @@ npm run build   # 公開用に書き出せるかの確認
 | `src/daytime.js` | 時刻と、朝、昼、夕方、夜の色 |
 | `src/controls.js`、`src/controls.css` | 右下の操作ボタンの置き場所と見た目 |
 | `src/credits.js` | 素材の作者名。「i」ボタンで開く |
+| `src/hint.js`、`src/hint.css` | スマホが縦の時だけ出す、横向きの案内 |
 | `src/dial.js` | 海の時刻を変える時計 |
 | `src/plankton.js` | 夜に光るプランクトン |
 | `src/sound.js` | 海の音（水中の録音と、その場で作る波と泡）と、音のボタン |

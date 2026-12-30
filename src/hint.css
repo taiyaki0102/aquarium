@@ -1,0 +1,44 @@
+#hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: #c4f8ff;
+  font: 14px system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 6px rgb(2 14 46 / 80%);
+  pointer-events: none; /* 海を触る邪魔をしない */
+  opacity: 0;
+  animation: hint-show 8s 2s; /* 2秒待って、8秒かけて出て消える */
+}
+/* 時計や作者名を開いたら、重ならないように隠す */
+body:has(.panel.open) #hint {
+  visibility: hidden;
+}
+#hint svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: hint-turn 3s 3s 2 ease-in-out;
+}
+@keyframes hint-show {
+  15%, 80% { opacity: 0.9; }
+}
+/* スマホの絵が横に倒れて、戻る */
+@keyframes hint-turn {
+  35%, 75% { transform: rotate(-90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint svg {
+    animation: none;
+    transform: rotate(-90deg);
+  }
+}

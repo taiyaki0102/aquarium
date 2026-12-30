@@ -1,0 +1,157 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadFish, createFish } from './fish-kit.js';
+
+// 1. 舞台：物を置く空間
+const scene = new THREE.Scene();
+const canvas = document.createElement('canvas');
+canvas.width = 512;
+canvas.height = 512;
+const ctx = canvas.getContext('2d');
+
+const gradient = ctx.createRadialGradient(330, 60, 0, 330, 60, 560);
+gradient.addColorStop(0, '#d8fff8'); // 光の中心
+gradient.addColorStop(0.35, '#5fdcf5');
+gradient.addColorStop(0.7, '#1690e8');
+gradient.addColorStop(1, '#0a3fa8');// 深い海
+ctx.fillStyle = gradient;
+ctx.fillRect(0, 0, 512, 512);
+
+const seaTexture = new THREE.CanvasTexture(canvas);
+seaTexture.colorSpace = THREE.SRGBColorSpace;
+scene.background = seaTexture;
+scene.fog = new THREE.Fog(0x3fb4f0, 1, 6)
+
+// 2. カメラ：どこから見るか
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.01, 50);
+camera.position.z = 2;
+
+// 3. レンダラー：絵を描く係
+const renderer = new THREE.WebGLRenderer({ antialias: true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.style.margin = '0';
+document.body.appendChild(renderer.domElement);
+
+// 光：これがないと魚が真っ黒になる
+scene.add(new THREE.HemisphereLight(0xbfe3ff, 0x10202c, 1.5));
+const light = new THREE.DirectionalLight(0xffffff, 3);
+light.position.set(0.5, 2, 1);
+scene.add(light);
+
+// イワシ
+await loadFish('/fish/', ['maiwashi']);
+const random = (min, max) => min + Math.random() * (max - min);
+const EDGE = 4; // ここより外は見えない
+
+let time = 0;
+// xの場所での、波の高さを返す
+const wave = (x) => Math.sin(x * 1.5 + time * 0.3) * 0.35;
+
+class Sardine {
+  // 生まれた時に1回だけ動く
+  constructor() {
+    this.fish = createFish('maiwashi');
+    this.fish.object.rotation.y = -Math.PI / 2;
+    this.fish.setMotion('swim');
+    scene.add(this.fish.object);
+    this.reset();
+    this.fish.object.position.x = random(-EDGE, EDGE); // 最初から散らばらせる
+  }
+
+  // 右の外に戻し、高さ・奥行き・待ち時間を決め直す
+  reset() {
+    this.offsetY = random(-0.25, 0.25); // 波の道からのずれ
+    this.fish.object.position.set(EDGE, 0, random(-1.5, 0));
+  }
+
+  // 毎フレームの処理
+  update(dt) {
+    this.fish.update(dt);
+    const p = this.fish.object.position;
+    p.x -= this.fish.currentSpeed * dt;
+    p.y = wave(p.x) + this.offsetY;
+
+    // 少し先を向かせる
+    this.fish.object.lookAt(p.x - 0.1, wave(p.x - 0.1) + this.offsetY, p.z);
+
+    if (p.x <= -EDGE) {
+      this.reset();
+    }
+  }
+}
+
+// 30匹作って、配列に入れる
+const sardines = [];
+for (let i = 0; i < 30; i++) {
+  sardines.push(new Sardine());
+}
+
+// 軽いイワシの形を読み込む
+const COUNT = 3000;
+const gltf = await new GLTFLoader().loadAsync('/fish/maiwashi_lo.glb');
+let model;
+gltf.scene.traverse((o) => { if (o.isMesh) model = o;});
+model.geometry.rotateY(-Math.PI / 2); //頭の向きを揃える
+model.material.transparent = false;
+model.material.alphaTest = 0.5; // ひれの透明な部分を描かない
+
+// 尾を振らせる
+const swimTime = { value: 0 };
+model.material.onBeforeCompile = (shader) => {
+  shader.uniforms.swimTime = swimTime;
+  shader.vertexShader = 'uniform float swimTime;\n' + shader.vertexShader.replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+    float tail = 1.0 - smoothstep(-0.1, 0.05, position.z);
+    float phase = float(gl_InstanceID) * 1.7;
+    transformed.x += sin(position.z * 30.0 + swimTime * 15.0 + phase) * 0.02 * tail;`
+  );
+};
+
+// 同じ形をまとめて描く
+const crowd = new THREE.InstancedMesh(model.geometry, model.material, COUNT);
+crowd.frustumCulled = false;
+scene.add(crowd);
+
+// 1匹ずつのデータ
+const crowdData = [];
+for (let i = 0; i < COUNT; i++) {
+  crowdData.push({
+    x: random(-EDGE, EDGE),
+    y: random(-0.35, 0.35), // 波の道からのずれ
+    z: random(-3, -0.5),
+    speed: random(0.3, 0.4),
+  });
+}
+
+const dummy = new THREE.Object3D(); // 位置と向きの計算用
+function updateCrowd(dt) {
+  for (let i = 0; i < COUNT; i++) {
+    const f = crowdData[i];
+    f.x -= f.speed * dt;
+    if (f.x <= -EDGE) f.x = EDGE;
+
+    dummy.position.set(f.x, wave(f.x) + f.y, f.z);
+    dummy.lookAt(f.x - 0.1, wave(f.x - 0.1) + f.y, f.z);
+    dummy.updateMatrix();
+    crowd.setMatrixAt(i, dummy.matrix); // i番目の場所を登録
+  }
+  crowd.instanceMatrix.needsUpdate = true; // 変更をGPUに伝える
+}
+
+// 4. 毎フレーム描く
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  time += dt;
+
+  for (const sardine of sardines) {
+    sardine.update(dt);
+  }
+
+  swimTime.value = time;
+  updateCrowd(dt);
+  renderer.render(scene, camera);
+})

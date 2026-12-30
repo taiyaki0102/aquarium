@@ -1,13 +1,11 @@
 // 海の時刻を変える時計
-import { controls } from './controls.js';
+import { addPanel } from './controls.js';
 import { daytime } from './daytime.js';
 
 // 開くボタン（太陽の位置が分かる小さな時計）
 const button = document.createElement('button');
 button.type = 'button';
 button.setAttribute('aria-label', '海の時刻を変える');
-button.setAttribute('aria-expanded', 'false');
-button.setAttribute('aria-controls', 'dial');
 button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
   <circle cx="12" cy="12" r="8"/><circle class="sun" cx="12" cy="4" r="2.2" fill="currentColor"/>
 </svg>`;
@@ -23,21 +21,7 @@ const ring = dial.querySelector('#ring');
 const time = dial.querySelector('output');
 const flow = dial.querySelector('#face button');
 time.setAttribute('aria-live', 'off'); // 時刻が進むたびに読み上げない
-controls.append(dial, button);
-
-function open(yes) {
-  dial.classList.toggle('open', yes);
-  button.setAttribute('aria-expanded', String(yes));
-}
-button.addEventListener('click', () => open(!dial.classList.contains('open')));
-addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || !dial.classList.contains('open')) return;
-  open(false);
-  button.focus();
-});
-addEventListener('pointerdown', (event) => {
-  if (!controls.contains(event.target)) open(false); // 海を触ったら閉じる
-});
+addPanel(button, dial);
 
 // 時間を止める・進める
 function showFlow() {

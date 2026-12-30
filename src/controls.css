@@ -9,11 +9,11 @@
   transition: opacity 0.8s;
 }
 
-/* しばらく触らないと、ボタンとマウスの矢印が消える（時計を開いている間は残す） */
-.calm:not(:has(#dial.open)) {
+/* しばらく触らないと、ボタンとマウスの矢印が消える（板を開いている間は残す） */
+.calm:not(:has(.panel.open)) {
   cursor: none;
 }
-.calm #controls:not(:has(#dial.open, :focus-visible)) {
+.calm #controls:not(:has(.panel.open, :focus-visible)) {
   opacity: 0;
 }
 
@@ -43,24 +43,54 @@
   outline-offset: 3px;
 }
 
-/* 時計：上が昼の12時、下が真夜中 */
-#dial {
+/* ボタンの上に開く板 */
+.panel {
   position: absolute;
   right: 0;
   bottom: 58px;
-  width: 184px;
-  height: 184px;
-  border-radius: 50%;
   background: rgb(2 14 46 / 55%);
   visibility: hidden;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
 }
-#dial.open {
+.panel.open {
   visibility: visible;
   opacity: 1;
   transform: none;
+}
+
+/* 素材の作者 */
+#credits {
+  box-sizing: border-box;
+  width: 280px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgb(2 14 46 / 78%);
+  font-size: 13px;
+  line-height: 1.8;
+}
+#credits h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+#credits p {
+  margin: 0;
+}
+#credits p + h2 {
+  margin-top: 10px;
+}
+#credits a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* 時計：上が昼の12時、下が真夜中 */
+#dial {
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
 }
 #ring {
   position: absolute;
@@ -140,7 +170,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #controls, #dial {
+  #controls, .panel {
     transition: none;
   }
 }

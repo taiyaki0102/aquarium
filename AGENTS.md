@@ -36,7 +36,8 @@ npm run build   # 公開用に書き出せるかの確認
 | `src/stage.js` | 水の色とかすみ、カメラ、レンダラー、光 |
 | `src/sardines.js` | イワシの群れ |
 | `src/manta.js` | マンタと、よける計算 `avoid` |
-| `src/seabed.js` | 岩と砂 |
+| `src/seabed.js` | 岩と砂、岩の藻、生き物を付ける場所を探す `findGround` |
+| `src/coral.js` | 岩に付くサンゴ |
 | `src/caustics.js` | 岩と砂にゆらめく光の模様 |
 | `src/rays.js` | 水面から差す光の筋 |
 | `src/surface.js` | 頭の上にゆらめく水面 |
@@ -61,6 +62,7 @@ npm run build   # 公開用に書き出せるかの確認
 |---|---|
 | `public/fish/`、`src/fish-kit.js` | CC0 |
 | `public/rock/`（Poly Haven「Rock Face 01」） | CC0 |
+| `public/coral/`（スミソニアン博物館の立体スキャン。標本番号：branch=USNM 1171477、brain=USNM 74947、leaf=USNM 93447、bush=USNM 93379） | CC0 |
 | `public/manta/`（DigitalLife3D「Model 84B - Manta Ray Swimming」） | CC BY-NC 4.0。作者名の表示が必要、営利目的は不可 |
 
 - 公開する前に、画面かREADMEにマンタの作者名、[元のページ](https://sketchfab.com/3d-models/model-84b-manta-ray-swimming-73e539c7ac5940e5aad4c58257df9725)、[ライセンス](https://creativecommons.org/licenses/by-nc/4.0/)を表示する。

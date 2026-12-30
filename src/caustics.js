@@ -9,7 +9,11 @@ export const caustics = (shader) => {
   shader.vertexShader = 'varying vec3 seaPos;\n' + shader.vertexShader.replace(
     '#include <begin_vertex>',
     `#include <begin_vertex>
-    seaPos = (modelMatrix * vec4(position, 1.0)).xyz;`
+    vec4 worldPoint = vec4(position, 1.0);
+    #ifdef USE_INSTANCING
+      worldPoint = instanceMatrix * worldPoint; // まとめて描く物は、1つずつの場所を使う
+    #endif
+    seaPos = (modelMatrix * worldPoint).xyz;`
   );
 
   // フラグメントシェーダー：色に光の模様を足す

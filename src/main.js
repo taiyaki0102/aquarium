@@ -2,6 +2,7 @@
 import { clock } from './shared.js';
 import { camera, renderer } from './stage.js';
 import './seabed.js';
+import './coral.js';
 import './surface.js';
 import { manta } from './manta.js';
 import { updateCrowd } from './sardines.js';

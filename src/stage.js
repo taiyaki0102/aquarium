@@ -43,9 +43,6 @@ camera.position.z = 2;
 
 // 3. レンダラー：絵を描く係
 export const renderer = new THREE.WebGLRenderer();
-// 描く細かさ。スマホは画面が小さく目に近いので、細かく描く。PCは1.5で見た目はほぼ同じ
-const phone = Math.min(screen.width, screen.height) < 600;
-renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 2.5 : 1.5));
 document.body.appendChild(renderer.domElement);
 
 // 光：これがないと魚が真っ黒になる

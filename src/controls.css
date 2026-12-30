@@ -89,6 +89,55 @@
   text-underline-offset: 3px;
 }
 
+/* 画質 */
+#quality {
+  box-sizing: border-box;
+  width: 230px;
+  margin: 0;
+  padding: 14px 10px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(2 14 46 / 78%);
+  font-size: 14px;
+}
+#quality legend {
+  float: left; /* 板の中に入れる */
+  padding: 0 8px 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#quality label {
+  clear: both;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#quality label:hover {
+  background: rgb(196 248 255 / 10%);
+}
+#quality input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  box-sizing: border-box;
+  appearance: none; /* 選んでいない丸は、中を空にする */
+  border: 1.5px solid #c4f8ff;
+  border-radius: 50%;
+}
+#quality input:checked {
+  background: radial-gradient(#c4f8ff 45%, transparent 52%);
+}
+#quality small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
 /* 時計：上が昼の12時、下が真夜中 */
 #dial {
   width: 184px;

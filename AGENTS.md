@@ -43,6 +43,7 @@ npm run build   # 公開用に書き出せるかの確認
 | `src/controls.js`、`src/controls.css` | 右下の操作ボタンの置き場所と見た目 |
 | `src/credits.js` | 素材の作者名。「i」ボタンで開く |
 | `src/hint.js`、`src/hint.css` | スマホが縦の時だけ出す、横向きの案内 |
+| `src/quality.js` | 画質（描く細かさ）と、選ぶボタン |
 | `src/dial.js` | 海の時刻を変える時計 |
 | `src/plankton.js` | 夜に光るプランクトン |
 | `src/sound.js` | 海の音（水中の録音と、その場で作る波と泡）と、音のボタン |
@@ -68,7 +69,7 @@ npm run build   # 公開用に書き出せるかの確認
 - 輪郭をなめらかにする`samples`は、`finish.js`の`SeaPass`だけで使う。ほかの工程にも付けると、とても重くなる。
 - イワシは画面に映る分だけを詰めて登録するので、シェーダーの`gl_InstanceID`は使わない。魚ごとの番号は`seed`を使う。
 - `public/`の素材は`asset('fish/…')`のように読む。`/fish/…`と直接書くと、公開先で読めない。
-- 描く細かさは`stage.js`で決める（スマホ2.5、PC1.5）。とても遅い時は、`finish.js`の`watchSpeed`が下げる。
+- 描く細かさは`quality.js`で決める（標準はスマホ2.5、PC1.5）。「標準」でとても遅い時は、`watchSpeed`が下げる。
 - `public/share.jpg`は、Xなどで共有した時に出る画像。見た目を大きく変えたら撮り直す。公開先が変わったら、`index.html`の`og:`の住所も直す。
 - 重さに注意する。目安はMacBook Air M4で45fps以上。重い処理を足したら前後のfpsを測る。
 

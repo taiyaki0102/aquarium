@@ -1,11 +1,11 @@
 // マンタ
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { clock, random } from './shared.js';
+import { asset, clock, random } from './shared.js';
 import { scene } from './stage.js';
 
 // マンタ
-const mantaGltf = await new GLTFLoader().loadAsync('/manta/manta.glb');
+const mantaGltf = await new GLTFLoader().loadAsync(asset('manta/manta.glb'));
 const ahead = new THREE.Vector3(); // 少し先の位置
 
 class Manta {

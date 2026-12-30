@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { caustics } from './caustics.js';
 import { findGround } from './seabed.js';
-import { random } from './shared.js';
+import { asset, random } from './shared.js';
 import { scene } from './stage.js';
 
 // 圧縮されたモデルを読むための道具
@@ -23,7 +23,7 @@ const dummy = new THREE.Object3D();
 const color = new THREE.Color();
 
 async function plant({ file, count, size, sink, colors }) {
-  const gltf = await loader.loadAsync(`/coral/${file}.glb`);
+  const gltf = await loader.loadAsync(asset(`coral/${file}.glb`));
   let model;
   gltf.scene.traverse((o) => { if (o.isMesh) model = o; });
 

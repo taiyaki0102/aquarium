@@ -33,7 +33,7 @@ npm run build   # 公開用に書き出せるかの確認
 |---|---|
 | `src/main.js` | 全体をまとめて毎フレーム動かす。ここに作り込みを書かない |
 | `src/camera.js` | カメラの画角と、ゆっくり漂う動き |
-| `src/shared.js` | 時間 `clock` と乱数 |
+| `src/shared.js` | 時間 `clock`、乱数、素材の場所 `asset` |
 | `src/stage.js` | 水の色とかすみ、カメラ、レンダラー、光 |
 | `src/sardines.js` | イワシの群れ |
 | `src/manta.js` | マンタ |
@@ -68,6 +68,7 @@ npm run build   # 公開用に書き出せるかの確認
 - 動きは必ず`dt`か`clock.value`で計算する。
 - 輪郭をなめらかにする`samples`は、`finish.js`の`SeaPass`だけで使う。ほかの工程にも付けると、とても重くなる。
 - イワシは画面に映る分だけを詰めて登録するので、シェーダーの`gl_InstanceID`は使わない。魚ごとの番号は`seed`を使う。
+- `public/`の素材は`asset('fish/…')`のように読む。`/fish/…`と直接書くと、公開先で読めない。
 - 重さに注意する。目安はMacBook Air M4で45fps以上。重い処理を足したら前後のfpsを測る。
 
 ## 素材のライセンス

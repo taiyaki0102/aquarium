@@ -20,7 +20,7 @@ ctx.fillRect(0, 0, 512, 512);
 const seaTexture = new THREE.CanvasTexture(canvas);
 seaTexture.colorSpace = THREE.SRGBColorSpace;
 scene.background = seaTexture;
-scene.fog = new THREE.Fog(0x3fb4f0, 1, 6)
+scene.fog = new THREE.Fog(0x1c78d0, 1, 9);
 
 // 2. カメラ：どこから見るか
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.01, 50);
@@ -149,6 +149,22 @@ function updateCrowd(dt) {
   }
   crowd.instanceMatrix.needsUpdate = true; // 変更をGPUに伝える
 }
+
+// 岩
+const rockGltf = await new GLTFLoader().loadAsync('/rock/rock_face_01_1k.gltf');
+
+// 横, 高さ, 奥行き, 大きさ, 向き
+function addRock(x, y, z, size, turn) {
+  const rock = rockGltf.scene.clone(); //コピーを作る
+  rock.position.set(x, y, z);
+  rock.scale.setScalar(size);
+  rock.rotation.y = turn;
+  scene.add(rock);
+}
+
+addRock(-2.4, -2.0, -1.2, 0.7, 0.6); // 左の高い岩
+addRock(-0.6, -2.7, -1.0, 0.6, -0.3); // 中央の低い岩
+addRock(3.0, -2.8, -1.4, 0.6, -0.6);  // 右の岩
 
 // 4. 毎フレーム描く
 let last = performance.now();

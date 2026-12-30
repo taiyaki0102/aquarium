@@ -1,20 +1,41 @@
 // 仕上げ：描いた絵を加工して画面に出す
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CopyShader } from 'three/addons/shaders/CopyShader.js';
+import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { clock } from './shared.js';
 import { camera, renderer, scene } from './stage.js';
 
-// 仕上げ：明るい所をにじませる
 const ratio = renderer.getPixelRatio();
-export const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(
-  innerWidth * ratio, innerHeight * ratio,
-  { type: THREE.HalfFloatType, samples: 2 } // samples：輪郭をなめらかにする
-));
-composer.addPass(new RenderPass(scene, camera));
+export const composer = new EffectComposer(renderer);
+
+// 海を描く。輪郭をなめらかにする処理（samples）は重いので、ここだけで使う
+const seaTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 });
+const copyQuad = new FullScreenQuad(new THREE.ShaderMaterial({ ...CopyShader, depthTest: false, depthWrite: false }));
+copyQuad.material.uniforms = { tDiffuse: { value: seaTarget.texture }, opacity: { value: 1 } };
+class SeaPass extends Pass {
+  constructor() {
+    super();
+    this.needsSwap = false; // 読む側の絵に直接わたす
+  }
+
+  setSize(width, height) {
+    seaTarget.setSize(width, height);
+  }
+
+  render(renderer, writeBuffer, readBuffer) {
+    renderer.setRenderTarget(seaTarget);
+    renderer.clear();
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(readBuffer);
+    copyQuad.render(renderer);
+  }
+}
+composer.addPass(new SeaPass());
+
+// 明るい所をにじませる
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(innerWidth, innerHeight),
   0.35, // にじみの強さ
@@ -22,11 +43,60 @@ const bloom = new UnrealBloomPass(
   1.0   // これより明るい所だけにじむ
 );
 composer.addPass(bloom);
-composer.addPass(new OutputPass());
 
-// 映画のような仕上げ：差し込む光、明暗、フィルムの粒
+// 差し込む光：太陽へ向かって明るさを集める。魚が光をさえぎると影の筋になる
+// ぼんやりした光なので、縦横1/4の小さい絵で計算して軽くする
+const shaftTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+const shaftQuad = new FullScreenQuad(new THREE.ShaderMaterial({
+  uniforms: { tDiffuse: { value: null }, time: clock },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position.xy, 0.0, 1.0);
+    }
+  `,
+  fragmentShader: `
+    varying vec2 vUv;
+    uniform sampler2D tDiffuse;
+    uniform float time;
+    void main() {
+      float noise = fract(sin(dot(gl_FragCoord.xy + fract(time) * 100.0, vec2(12.9898, 78.233))) * 43758.5453);
+      vec2 stepUv = (vec2(0.645, 1.0) - vUv) * 0.75 / 20.0;
+      vec2 p = vUv + stepUv * noise;
+      float shaft = 0.0;
+      float weight = 1.0;
+      for (int i = 0; i < 20; i++) {
+        float green = sRGBTransferOETF(texture2D(tDiffuse, p)).g; // 画面用の明るさに直す
+        shaft += smoothstep(0.62, 1.0, green) * weight;
+        weight *= 0.96;
+        p += stepUv;
+      }
+      gl_FragColor = vec4(shaft / 20.0, 0.0, 0.0, 1.0);
+    }
+  `,
+}));
+class ShaftPass extends Pass {
+  constructor() {
+    super();
+    this.needsSwap = false; // 元の絵は変えず、光だけを別の絵に描く
+  }
+
+  setSize(width, height) {
+    shaftTarget.setSize(Math.ceil(width / 4), Math.ceil(height / 4));
+  }
+
+  render(renderer, writeBuffer, readBuffer) {
+    shaftQuad.material.uniforms.tDiffuse.value = readBuffer.texture;
+    renderer.setRenderTarget(shaftTarget);
+    shaftQuad.render(renderer);
+  }
+}
+composer.addPass(new ShaftPass());
+
+// 映画のような仕上げ：差し込む光を足し、明暗とフィルムの粒を付ける
 const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, tShaft: { value: null }, time: { value: 0 } },
   vertexShader: `
     varying vec2 vUv;
     void main() {
@@ -37,26 +107,16 @@ const grade = new ShaderPass({
   fragmentShader: `
     varying vec2 vUv;
     uniform sampler2D tDiffuse;
+    uniform sampler2D tShaft;
     uniform float time;
     float grain(vec2 p) {
       return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
     }
     void main() {
-      vec3 color = texture2D(tDiffuse, vUv).rgb;
-      vec2 sun = vec2(0.645, 1.0);
+      vec3 color = sRGBTransferOETF(texture2D(tDiffuse, vUv)).rgb; // 画面用の色に直す
       float noise = grain(gl_FragCoord.xy + fract(time) * 100.0);
 
-      // 太陽へ向かって明るさを集める。魚が光をさえぎると影の筋になる
-      vec2 stepUv = (sun - vUv) * 0.75 / 20.0;
-      vec2 p = vUv + stepUv * noise;
-      float shaft = 0.0;
-      float weight = 1.0;
-      for (int i = 0; i < 20; i++) {
-        shaft += smoothstep(0.62, 1.0, texture2D(tDiffuse, p).g) * weight;
-        weight *= 0.96;
-        p += stepUv;
-      }
-      color += vec3(0.2, 0.75, 0.9) * shaft / 20.0 * 0.42;
+      color += vec3(0.2, 0.75, 0.9) * texture2D(tShaft, vUv).r * 0.42;
 
       // 明るい所はより明るく、暗い所はより暗く
       color = clamp(color, 0.0, 1.0);
@@ -72,6 +132,7 @@ const grade = new ShaderPass({
   `,
 });
 grade.uniforms.time = clock;
+grade.uniforms.tShaft.value = shaftTarget.texture;
 composer.addPass(grade);
 
 // 画面の大きさに合わせる

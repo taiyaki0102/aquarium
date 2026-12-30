@@ -52,9 +52,11 @@ npm run build   # 公開用に書き出せるかの確認
 
 - 背景の色は`stage.js`に2か所あります（背景の絵と、かすみのシェーダー）。必ず両方を同じ色に直す。
 - かすみの色は`finish.js`の仕上げを通る前提で計算している。`renderer.render`で直接描くと色が変わる。
-- `manta.update`は`updateCrowd`より先に呼ぶ。
+- `manta.update`と`updateCamera`は`updateCrowd`より先に呼ぶ。
 - three.jsは0.187系のまま使う。`onBeforeCompile`で中のシェーダーを書き換えているため、更新すると壊れることがある。
 - 動きは必ず`dt`か`clock.value`で計算する。
+- 輪郭をなめらかにする`samples`は、`finish.js`の`SeaPass`だけで使う。ほかの工程にも付けると、とても重くなる。
+- イワシは画面に映る分だけを詰めて登録するので、シェーダーの`gl_InstanceID`は使わない。魚ごとの番号は`seed`を使う。
 - 重さに注意する。目安はMacBook Air M4で45fps以上。重い処理を足したら前後のfpsを測る。
 
 ## 素材のライセンス

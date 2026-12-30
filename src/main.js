@@ -20,10 +20,10 @@ renderer.setAnimationLoop((now) => {
   clock.value += dt;
 
   manta.update(dt); // イワシより先に動かす（よける計算で位置を使う）
+  updateCamera(dt); // イワシより先に動かす（画面に映る魚を選ぶのに使う）
   updateCrowd(dt);
   updateRays();
   updateDust();
 
-  updateCamera(dt);
   composer.render();
 });
